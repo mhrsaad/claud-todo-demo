@@ -383,7 +383,10 @@ def main():
     parser = argparse.ArgumentParser(description="Claude Code usage dashboard")
     parser.add_argument("--logs", default=os.path.join(default_home, "projects"))
     parser.add_argument("--out", default="dashboard.html")
+    parser.add_argument("--paid", type=float, help="amount you paid in USD, shown as entered")
     args = parser.parse_args()
+    if args.paid is not None and not 0 <= args.paid < float("inf"):
+        sys.exit("--paid must be zero or a positive number.")
     try:
         sys.stdout.reconfigure(errors="replace")
     except AttributeError:
@@ -409,6 +412,7 @@ def main():
     data["checks"] = verify(data, responses, files)
     data["warnings"] = warnings_from(notes)
     data["notes"] = notes
+    data["paid"] = args.paid
     now = dt.datetime.now().astimezone()
     data["generated"] = now.strftime("%Y-%m-%d %H:%M")
     data["zone"] = "UTC" + now.strftime("%z")[:3] + ":" + now.strftime("%z")[3:]
@@ -572,6 +576,8 @@ $("checksum").textContent=(allOk?"\u2713 ":"\u2717 ")+passed+" of "+D.checks.len
 $("checksum").className=allOk?"ok":"bad";$("checkbox").open=!allOk;
 $("checks").append(el("table",{},el("tbody",{},...D.checks.map(c=>el("tr",{},el("td",{},c.name),el("td",{},full(c.a)),el("td",{},full(c.b)),el("td",{class:c.ok?"ok":"bad"},c.ok?"\u2713 match":"\u2717 differ"))))));
 for(const w of D.warnings)$("warnings").append(el("li",{},w));
+
+if(D.paid!==null)$("exact").after(el("div",{class:"split"},el("div",{class:"label"},"Cost (amount I entered, not read from the logs)"),el("div",{class:"hero"},"$"+D.paid.toLocaleString("en-US",{maximumFractionDigits:2}))));
 
 const tip=$("tip");
 function show(t,x,y){tip.textContent=t.getAttribute("data-tip");tip.style.display="block";

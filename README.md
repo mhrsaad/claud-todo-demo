@@ -11,6 +11,7 @@ python usage_dashboard.py          # on Windows you can also use: py usage_dashb
 
 Then open `dashboard.html`. Re-run any time for fresh numbers.
 
+- Show what you paid: `--paid 1200` (shown as typed; nothing is calculated from it).
 - Logs elsewhere: `--logs PATH`. Other output file: `--out FILE`.
 - Claude Code deletes old local logs after about 30 days by default (`cleanupPeriodDays` in `~/.claude/settings.json`).
 - Messages the app marks as not typed are left out and reported.
